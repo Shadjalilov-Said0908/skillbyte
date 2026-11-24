@@ -1,82 +1,159 @@
 {% extends 'base.html' %}
 
-
 {% block main %}
+<style>
+  /* Скрытие форм редактирования профиля и пароля по умолчанию (работает на чистом CSS) */
+  .profile-edit-panel {
+    display: none;
+  }
+  .profile-edit-panel:target {
+    display: block;
+  }
+  /* Аккуратная стилизация стандартных полей Django form.as_p */
+  .profile-edit-panel form p {
+    margin-bottom: 12px;
+  }
+  .profile-edit-panel form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #333;
+  }
+  .profile-edit-panel form input[type="text"],
+  .profile-edit-panel form input[type="email"],
+  .profile-edit-panel form input[type="password"],
+  .profile-edit-panel form textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+</style>
 
-<div class="container">
+<div class="container my-4">
 
-    <div class="block-banner"></div>
+  <!-- Карточка информации о пользователе / авторе -->
+  <div class="card shadow-sm border-0 bg-light mb-4">
+    <div class="card-body p-4">
+      <div class="row align-items-center g-4">
 
-    <div class="profile-data d-flex gap-5">
+        <!-- Аватар -->
+        <div class="col-md-auto text-center">
+          <img src="{{ profile.get_photo }}" alt="{{ profile.user.username }}"
+               class="rounded-circle border shadow-sm"
+               style="width: 130px; height: 130px; object-fit: cover;">
+        </div>
 
-        <img src="{{ profile.get_photo }}" alt="" width="200"
-             height="200" class="rounded-circle">
-
-        <div class="profile-info text-light">
-            <h4> Канал: {{ profile.name }}</h4>
-            <h6>@{{ profile.user.username }}</h6>
-            <p>Имя: {{ profile.user.first_name }}</p>
-            <p>Фамилия: {{ profile.user.last_name }}</p>
-            <p>Почта: {{ profile.user.email }}</p>
-            <p>О профиле: {{ profile.about }}</p>
-
-            <div class="profile_btns d-flex gap-3">
-
-                <a class="btn btn-dark" data-bs-toggle="collapse" href="#changeUserdata" role="button"
-                   aria-expanded="false" aria-controls="collapseExample">
-                    изменить профиль
-                </a>
-                <button class="btn btn-dark" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#changePassword" aria-expanded="false" aria-controls="collapseExample">
-                    изменить пароль
-                </button>
-
+        <!-- Данные профиля -->
+        <div class="col-md">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h3 class="mb-0 fw-bold">
+                {% if profile.name %}{{ profile.name }}{% else %}{{ profile.user.username }}{% endif %}
+              </h3>
+              <span class="text-muted">@{{ profile.user.username }}</span>
             </div>
 
-        </div>
-
-    </div>
-
-    <div class="change_user_data_password my-3 text-light">
-
-        <div class="collapse" id="changeUserdata">
-            <div class="card card-body bg-black text-light">
-                <form action="" method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {{ user_form.as_p }}
-                    {{ profile_form.as_p }}
-                    <button class="btn btn-secondary" type="submit">изменить</button>
-                </form>
+            <!-- Кнопки управления (показываем только владельцу профиля) -->
+            {% if request.user == profile.user %}
+            <div class="d-flex gap-2">
+              <a href="#changeUserdata" class="btn btn-outline-dark btn-sm">Изменить профиль</a>
+              <a href="#changePassword" class="btn btn-outline-secondary btn-sm">Изменить пароль</a>
             </div>
-        </div>
+            {% endif %}
+          </div>
 
-        <div class="collapse" id="changePassword">
-            <div class="card card-body bg-black text-light">
-                <form action="" method="post">
-                    {% csrf_token %}
-                    {{ password_form.as_p }}
-                    <button class="btn btn-secondary" type="submit">изменить</button>
-                </form>
+          <hr class="my-3">
+
+          <div class="row g-2 small text-dark">
+            {% if profile.user.first_name or profile.user.last_name %}
+            <div class="col-sm-6">
+              <span class="text-muted">Имя и фамилия:</span>
+              <strong>{{ profile.user.first_name }} {{ profile.user.last_name }}</strong>
             </div>
+            {% endif %}
+
+            {% if profile.user.email %}
+            <div class="col-sm-6">
+              <span class="text-muted">Почта:</span>
+              <strong>{{ profile.user.email }}</strong>
+            </div>
+            {% endif %}
+
+            {% if profile.about %}
+            <div class="col-12 mt-2">
+              <span class="text-muted d-block">О себе / О канале:</span>
+              <p class="mb-0 text-secondary">{{ profile.about }}</p>
+            </div>
+            {% endif %}
+          </div>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрытые формы редактирования (открываются по нажатию на кнопки выше) -->
+  {% if request.user == profile.user %}
+  <div class="mb-4">
+    <!-- Форма изменения данных профиля -->
+    <div id="changeUserdata" class="profile-edit-panel card border shadow-sm mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Редактирование профиля</h5>
+        <a href="#close" class="btn-close" aria-label="Close"></a>
+      </div>
+      <div class="card-body">
+        <form action="{% url 'change_profile' %}" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ user_form.as_p }}
+          {{ profile_form.as_p }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+            <a href="#close" class="btn btn-light border">Отмена</a>
+          </div>
+        </form>
+      </div>
     </div>
 
-    <hr class="text-light my-4">
-    <div class="profile-contents mt-5">
+    <!-- Форма смены пароля -->
+    <div id="changePassword" class="profile-edit-panel card border shadow-sm mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Смена пароля</h5>
+        <a href="#close" class="btn-close" aria-label="Close"></a>
+      </div>
+      <div class="card-body">
+        <form action="{% url 'change_password' %}" method="post">
+          {% csrf_token %}
+          {{ password_form.as_p }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Обновить пароль</button>
+            <a href="#close" class="btn btn-light border">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  <!-- Контент автора (Уроки) -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Опубликованные уроки</h4>
+    <span class="badge bg-secondary">{{ contents.count }}</span>
+  </div>
 
-            {% for content in contents %}
-            {% include 'cool_tube/components/_content_card.html' %}
-            {% endfor %}
-
+  <div class="row g-4">
+    {% for content in contents %}
+      {% include 'cool_tube/components/_playlist_card.html' %}
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-light border text-center py-4 text-muted">
+          Пользователь пока не опубликовал ни одного урока.
         </div>
-
-    </div>
-
+      </div>
+    {% endfor %}
+  </div>
 
 </div>
-
-
 {% endblock main %}

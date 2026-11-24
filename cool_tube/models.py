@@ -22,6 +22,9 @@ class Category(models.Model):
 class Content(models.Model):
     title = models.CharField(max_length=250, verbose_name='Названия')
     descr = models.TextField(verbose_name='Описание')
+
+    homework = models.TextField(default="Вы свободны от д/з.", verbose_name='Домашняя работа')
+
     photo = models.ImageField(upload_to='photos/', verbose_name='Фото')
     video = models.FileField(upload_to='videos/', verbose_name='Видео',
                              validators=[FileExtensionValidator(allowed_extensions=['mp4', 'avi', 'webm', 'mkv'])])
@@ -56,14 +59,13 @@ class Comment(models.Model):
         verbose_name_plural = 'Комментарии'
 
 
-
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, verbose_name='Пользователь')
     photo = models.ImageField(upload_to='profiles/', null=True, blank=True, verbose_name='Фото')
     banner = models.ImageField(upload_to='banners/', null=True, blank=True, verbose_name='Заставка')
     name = models.CharField(max_length=100, default='Не задано', verbose_name='Название профиля')
     about = models.CharField(max_length=250, verbose_name='Описание', default='не указано')
-
+    role = models.CharField(default="student", verbose_name="Роль")
 
     def __str__(self):
         return f'Профиль пользователя {self.user.username}'
@@ -74,22 +76,29 @@ class Profile(models.Model):
         else:
             return 'https://avatars.mds.yandex.net/get-yapic/43978/5cPmC00nWg5G50nhQoTL8fCfQU-1/orig'
 
-
     class Meta:
         verbose_name = 'Профиль'
         verbose_name_plural = 'Профили'
 
 
+class PlayList(models.Model):
+    title = models.CharField(max_length=255, verbose_name='Название')
+    descr = models.TextField(blank=True, null=True, verbose_name='Описание')
+    photo = models.ImageField(upload_to='playlists/', blank=True, null=True, verbose_name='Обложка')
+    videos = models.ManyToManyField('Content', related_name='playlists', blank=True, verbose_name='Видео')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Автор', null=True, blank=True, )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name='playlists',
+        blank=True,
+        null=True,
+        verbose_name='Категория'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
 
+    def __str__(self):
+        return self.title
 
-
-
-
-
-
-
-
-
-
-
-
+    def get_absolute_url(self):
+        return reverse('playlist_detail', kwargs={'pk': self.pk})

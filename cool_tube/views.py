@@ -1,10 +1,11 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.models import User
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 
-from .models import Category, Content, Comment, Profile
-from .forms import LoginUserForm, RegisterUserForm, ContentForm, CommentForm, ChangeUserForm, ChangeProfileForm, ChangePasswordUserForm
+from .models import Category, Content, Comment, Profile, PlayList
+from .forms import LoginUserForm, RegisterUserForm, ContentForm, CommentForm, ChangeUserForm, ChangeProfileForm, \
+    ChangePasswordUserForm, CreatePlayList
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -22,11 +23,11 @@ from django.db.models import Q
 #     return render(request, 'cool_tube/main.html', context)
 
 class MainContentListView(ListView):
-    model = Content  # От куда взять все объекты из какой модели
+    model = PlayList  # От куда взять все объекты из какой модели
     context_object_name = 'contents'  # Под каким ключом отправим список на html страницу
     template_name = 'cool_tube/main.html'  # Для какой html страницы
     ordering = '-created_at'  # сортировка
-    extra_context = {'title': 'CoolTube'}
+    extra_context = {'title': 'SkillByte'}
 
 
 # ===================================================================================
@@ -79,6 +80,22 @@ class ContentDetailView(DetailView):
             pk=content.pk)
         context['comment_form'] = CommentForm()
         context['comments'] = Comment.objects.filter(content=content).order_by('-created_at')
+        return context
+
+
+class PlayListDetailView(DetailView):
+    model = PlayList
+    context_object_name = 'playlist'
+    template_name = 'cool_tube/playlist_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        playlist = self.object
+        videos = playlist.videos.all()
+
+        context['title'] = playlist.title
+        context['videos'] = videos
+        context['total'] = videos.count()
         return context
 
 
@@ -166,12 +183,30 @@ def register_user_view(request):
 class ContentCreateView(LoginRequiredMixin, CreateView):
     form_class = ContentForm
     template_name = 'cool_tube/content_create.html'
-    extra_context = {'title': 'Добавить контент'}
+    extra_context = {'title': 'Добавить урок'}
     login_url = 'login'
 
-    def form_valid(self, form):  # Метод в котором форм указали кто автор контента
+    def form_valid(self, form):
         form.instance.author = self.request.user
-        return super(ContentCreateView, self).form_valid(form)
+        response = super().form_valid(form)
+
+        # Берем ID курса напрямую из URL и скрытно привязываем урок в БД
+        playlist_pk = self.kwargs.get('playlist_pk')
+        if playlist_pk:
+            playlist = get_object_or_404(PlayList, pk=playlist_pk)
+            playlist.videos.add(self.object)
+
+        return response
+
+class PlayListCreateView(LoginRequiredMixin, CreateView):
+    form_class = CreatePlayList
+    template_name = 'cool_tube/playlist_create.html'
+    extra_context = {'title': 'Добавить курс'}
+    login_url = 'login'
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super(PlaylistUpdateView, self).form_valid(form)
 
 
 # Функция сохранения комментария
@@ -247,6 +282,24 @@ def profile_user_view(request, pk):
         return redirect('main')
 
 
+def profile_view(request, pk):
+    profile = get_object_or_404(Profile, user__pk=pk)
+    playlists = PlayList.objects.filter(author=profile.user).order_by('-created_at')
+
+
+    playlists = PlayList.objects.filter(author=profile.user).order_by('-id')
+
+    context = {
+        'profile': profile,
+        'contents': playlists,
+        'playlists': playlists,
+        'user_form': ChangeUserForm(instance=request.user) if request.user == profile.user else None,
+        'profile_form': ChangeProfileForm(instance=profile) if request.user == profile.user else None,
+        'password_form': ChangePasswordUserForm(request.user) if request.user == profile.user else None,
+    }
+    return render(request, 'cool_tube/profile.html', context)
+
+
 class ContentUpdateView(LoginRequiredMixin, UpdateView):
     model = Content
     form_class = ContentForm
@@ -269,6 +322,28 @@ class ContentUpdateView(LoginRequiredMixin, UpdateView):
         else:
             return redirect('main')
 
+class PlaylistUpdateView(LoginRequiredMixin, UpdateView):
+    model = PlayList
+    form_class = CreatePlayList
+    template_name = 'cool_tube/playlist_create.html'
+    extra_context = {'title': 'Изменить плейлист'}
+    login_url = 'main'
+
+    def get_success_url(self):
+        return reverse('profile', kwargs={'pk': self.request.user.pk})
+
+    def get(self, request, *args, **kwargs):  # Метод проверки на сущ контента и авторство при get запросе
+        if PlayList.objects.filter(pk=self.kwargs['pk'], author=request.user).exists():
+            return super(PlaylistUpdateView, self).get(request, *args, **kwargs)
+        else:
+            return redirect('main')
+
+    def post(self, request, *args, **kwargs):  # Метод проверки на сущ контента и авторство при post запросе
+        if PlayList.objects.filter(pk=self.kwargs['pk'], author=request.user).exists():
+            return super(PlaylistUpdateView, self).post(request, *args, **kwargs)
+        else:
+            return redirect('main')
+
 
 def content_delete_view(request, pk):
     if request.user.is_authenticated:
@@ -280,3 +355,39 @@ def content_delete_view(request, pk):
             return redirect('main')
     else:
         return redirect('login')
+
+
+def playlist_delete_view(request, pk):
+    if request.user.is_authenticated:
+        if PlayList.objects.filter(pk=pk, author=request.user).exists():
+            content = PlayList.objects.get(pk=pk)
+            content.delete()
+            return redirect('profile', request.user.pk)
+        else:
+            return redirect('main')
+    else:
+        return redirect('login')
+
+def change_profile_user_data(request):
+    if request.user.is_authenticated and request.method == 'POST':
+        user_form = ChangeUserForm(request.POST, instance=request.user)
+        profile_form = ChangeProfileForm(request.POST, request.FILES, instance=request.user.profile)
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+
+        return redirect('profile', request.user.pk)
+    else:
+        return redirect('main')
+
+
+def change_user_password(request):
+    if request.user.is_authenticated and request.method == 'POST':
+        password_form = ChangePasswordUserForm(data=request.POST, user=request.user)
+        if password_form.is_valid():
+            user = password_form.save()
+            update_session_auth_hash(request, user)
+        return redirect('profile', request.user.pk)
+
+    else:
+        return redirect('main')

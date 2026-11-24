@@ -1,19 +1,20 @@
+{% load static %}
+<style>
 
-<!-- Модальное окно -->
-<div class="modal fade" id="delComment-{{ comment.pk }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content bg-dark text-light">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Вы уверены, что хотите удалить комментарий</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-      </div>
+</style>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет, передумал</button>
-        <a href="{% url 'comment_delete' comment.pk %}" class="btn btn-danger">Да, удалить</a>
-      </div>
+{% if comment.pk %}
+<div id="delComment-{{ comment.pk }}" class="simple-modal">
+    <div class="simple-modal-content">
+        <div class="simple-modal-header">
+            <h3>Вы уверены, что хотите удалить комментарий?</h3>
+            <button type="button" class="simple-modal-close" onclick="window.location.hash=''" title="Закрыть">&times;</button>
+        </div>
+
+        <div class="simple-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="window.location.hash=''">Нет, передумал</button>
+            <a href="{% url 'comment_delete' comment.pk %}" class="btn-modal-delete">Да, удалить</a>
+        </div>
     </div>
-  </div>
 </div>
-
-
+{% endif %}

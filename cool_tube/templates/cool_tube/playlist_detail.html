@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block main %}
+
+
+<!-- Объёмный Hero-блок (Визитка курса) -->
+<div class="bg-dark text-white py-5 mb-5 border-bottom">
+    <div class="container">
+        <div class="row align-items-center g-4">
+
+            <!-- Левая часть: Название, описание, мета-данные и кнопка старта -->
+            <div class="{% if playlist.photo %}col-lg-7{% else %}col-12{% endif %}">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge bg-primary text-uppercase px-3 py-2">Учебный курс</span>
+                    {% if playlist.category %}
+                    <span class="badge bg-secondary px-3 py-2">{{ playlist.category }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="display-5 fw-bold mb-3">{{ playlist.title }}</h1>
+
+                {% if playlist.descr %}
+                <p class="lead text-light opacity-75 mb-4">
+                    {{ playlist.descr }}
+                </p>
+                {% else %}
+                <p class="lead text-light opacity-75 mb-4">
+                    Пошаговая программа обучения с видеоуроками и практическими заданиями на закрепление.
+                </p>
+                {% endif %}
+
+                <!-- Плашка с параметрами курса -->
+                <div class="d-flex flex-wrap gap-4 text-light small mb-4 pb-2 border-bottom border-secondary">
+
+                    <div>
+                        <span class="text-secondary d-block">Автор курса</span>
+                        <strong class="fs-6">{{ playlist.author.username|default:"Преподаватель" }}</strong>
+                    </div>
+                    <div>
+
+                        <span class="text-secondary d-block">Количество уроков</span>
+                        <strong class="fs-6">{{ videos.count }} видео</strong>
+                    </div>
+                    {% if playlist.created_at %}
+                    <div>
+                        <span class="text-secondary d-block">Дата публикации</span>
+                        <strong class="fs-6">{{ playlist.created_at|date:"d.m.Y" }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+
+                    <!-- Главная кнопка действия (открывает сразу первый урок курса) -->
+                    {% if videos.first %}
+                    <a href="{{ videos.first.get_absolute_url }}" class="btn btn-primary btn-lg px-4 fw-bold">
+                        ▶ Начать обучение с 1-го урока
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Правая часть: Крупная обложка курса в рамке -->
+                {% if playlist.photo %}
+                <div class="col-lg-5">
+                    <div class="card bg-dark border-secondary shadow-lg overflow-hidden">
+                        <img src="{{ playlist.photo.url }}" class="img-fluid w-100"
+                             style="max-height: 320px; object-fit: cover;" alt="{{ playlist.title }}">
+                        <div class="card-footer bg-black bg-opacity-50 text-center text-light small py-2">
+                            Программа включает {{ videos.count }} практических занятий
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной блок: Программа курса (Уроки) -->
+    <div class="container mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h2 class="h3 fw-bold mb-1">Программа курса</h2>
+                <p class="text-muted mb-0">Изучайте уроки по порядку для лучшего усвоения материала</p>
+            </div>
+            <span class="badge bg-light text-dark border fs-6 px-3 py-2">
+            Всего уроков: {{ videos.count }}
+        </span>
+        </div>
+
+        <div class="row g-4">
+            {% for video in videos %}
+            {% include 'cool_tube/components/_content_card.html' %}
+            {% empty %}
+            <div class="col-12">
+                <div class="p-5 text-center bg-light border rounded-3">
+                    <h4 class="text-muted mb-2">Программа курса формируется</h4>
+                    <p class="text-secondary mb-0">Автор скоро добавит первые видеоуроки в этот курс.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endblock main %}

@@ -1,7 +1,9 @@
+from cProfile import label
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, PasswordChangeForm
 from django.contrib.auth.models import User
-from .models import Content, Comment, Profile
+from .models import Content, Comment, Profile, PlayList
 
 
 class LoginUserForm(AuthenticationForm):
@@ -40,13 +42,17 @@ class RegisterUserForm(UserCreationForm):  # Форма регистрации
         'class': 'form-control'
     }))
 
+    role = forms.ChoiceField(choices=[('student', 'Ученик'), ('teacher', 'Учитель')], widget=forms.Select(attrs={
+        'class': 'form-control'
+    }))
+
     email = forms.EmailField(label='Ваша почта', widget=forms.EmailInput(attrs={
         'class': 'form-control'
     }))
 
     class Meta:
         model = User
-        fields = ('first_name', 'last_name', 'email', 'username', 'password1', 'password2')
+        fields = ('first_name', 'last_name', 'role', 'email', 'username', 'password1', 'password2')
 
 
 class ContentForm(forms.ModelForm):
@@ -58,6 +64,10 @@ class ContentForm(forms.ModelForm):
         'class': 'form-control'
     }))
 
+    homework = forms.CharField(label='домашняя работа', widget=forms.Textarea(attrs={
+        'class': 'form-control'
+    }))
+
     photo = forms.ImageField(label='Фото контента', widget=forms.FileInput(attrs={
         'class': 'form-control'
     }))
@@ -65,13 +75,26 @@ class ContentForm(forms.ModelForm):
     video = forms.FileField(label='Видео контента', widget=forms.FileInput(attrs={
         'class': 'form-control'
     }))
+    # playlists = forms.ModelMultipleChoiceField(
+    #     queryset=PlayList.objects.all(),
+    #     required=False,
+    #     label='Курс (плейлист)',
+    #     widget=forms.SelectMultiple(attrs={'class': 'form-control'}) # можешь убрать attrs, если не используешь стили
+    # )
 
     class Meta:
         model = Content
-        fields = ('title', 'descr', 'photo', 'video', 'category')
+        fields = ('title', 'descr', 'homework', 'photo', 'video', 'category')
         widgets = {
             'category': forms.SelectMultiple(attrs={'class': 'form-control'})
         }
+
+    # def save(self, commit=True):
+    #     content = super().save(commit=commit)
+    #     if commit:
+    #         # Привязываем урок к выбранным курсам
+    #         content.playlists.set(self.cleaned_data['playlists'])
+    #     return content
 
 
 class CommentForm(forms.ModelForm):
@@ -139,3 +162,25 @@ class ChangePasswordUserForm(PasswordChangeForm):
     new_password2 = forms.CharField(label='Подтвердить пароль', widget=forms.PasswordInput(attrs={
         'class': 'form-control'
     }))
+
+class CreatePlayList(forms.ModelForm):
+    title = forms.CharField(label="Название", widget=forms.TextInput(attrs={
+        'class': 'form-control'
+    }))
+
+    descr = forms.CharField(label="описание", widget=forms.Textarea(attrs={
+        'class': 'form-control'
+    }))
+
+    photo = forms.ImageField(label='Фото', required=False, widget=forms.FileInput(attrs={
+        'class': 'form-control'
+    }))
+
+
+    class Meta:
+        model = PlayList
+        fields = ('title', 'descr', 'photo', 'category')
+        widgets = {
+            'category': forms.SelectMultiple(attrs={'class': 'form-control'})
+        }
+

@@ -1,0 +1,195 @@
+
+
+.navbar{
+    background: #0f0f0f !important;
+}
+
+  /* Общий контейнер */
+  .page-wrap { max-width: 1200px; margin: 0 auto; padding: 20px; font-family: sans-serif; }
+  /* Шапка видео (заголовок, автор, описание) */
+  .video-header-card { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+  .video-header-card h3 { margin: 0 0 12px 0; }
+  /* Две колонки */
+  .detail-layout { display: flex; gap: 24px; align-items: flex-start; }
+  .detail-main { flex: 2; min-width: 0; }
+  .detail-sidebar { flex: 1; min-width: 280px; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; }
+  .detail-sidebar h4 { margin-top: 0; }
+  /* Видеоплеер */
+  .video-box { border-radius: 8px; overflow: hidden; background: #000; }
+  .video-box video { width: 100%; max-height: 550px; display: block; }
+  /* Строка с автором */
+  .row-flex { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+  .avatar-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+  /* Простая кнопка */
+  .simple-btn { display: inline-block; padding: 6px 14px; background: #222; color: #fff; text-decoration: none; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  .simple-btn:hover { background: #444; }
+  /* Блок описания */
+  details { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; margin-top: 10px; }
+  summary { cursor: pointer; font-weight: bold; }
+
+  /* Аккордеон самостоятельной работы */
+  .homework-accordion {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .homework-accordion summary {
+    list-style: none;
+    text-align: center;
+    padding: 14px 36px;
+    font-weight: bold;
+    font-size: 15px;
+    color: #222;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .homework-accordion summary::-webkit-details-marker {
+    display: none;
+  }
+  .homework-accordion summary:hover {
+    background: #eef0f2;
+  }
+  .homework-accordion summary::after {
+    content: "▼";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #666;
+    transition: transform 0.2s;
+  }
+  .homework-accordion[open] summary::after {
+    transform: translateY(-50%) rotate(180deg);
+  }
+  .homework-content {
+    background: #fff;
+    padding: 16px;
+    border-top: 1px solid #e0e0e0;
+    line-height: 1.5;
+    color: #333;
+  }
+
+  /* Карточки рекомендаций справа */
+  .rec-card { display: flex; gap: 10px; margin-bottom: 12px; padding: 8px; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; text-decoration: none; color: inherit; }
+  .rec-card:hover { border-color: #999; }
+  .rec-card img { width: 150px; height: 85px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+  /* Комментарии */
+  .comment-item { display: flex; justify-content: space-between; align-items: flex-start; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .comment-actions { list-style: none; padding: 0; margin: 0; display: flex; gap: 10px; font-size: 13px; }
+  .comment-actions a { color: #555; text-decoration: none; cursor: pointer; }
+  .comment-actions a:hover { text-decoration: underline; }
+  /* Форма комментария */
+  .comment-form-box { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .comment-form-box form { flex: 1; }
+  .comment-form-box textarea, .comment-form-box input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+
+  /* Скрытие форм редактирования и удаления через чистый CSS :target (без скриптов) */
+  .toggle-panel { display: none; margin-top: 10px; padding: 10px; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
+  .toggle-panel:target { display: block; }
+  .toggle-panel:target * { display: revert; opacity: 1; position: static; }
+  /* Скрываем кнопку крестика внутри окна */
+  .toggle-panel .btn-close,
+  .toggle-panel .close,
+  .toggle-panel button[aria-label="Close"] { display: none !important; }
+  .close-link { display: inline-block; margin-top: 6px; font-size: 13px; color: #666; text-decoration: underline; }
+
+
+    .simple-modal {
+        display: none; /* Скрыто до нажатия на кнопку */
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .simple-modal:target {
+        display: flex; /* Появляется только после нажатия на #delComment-ID */
+    }
+
+    .simple-modal-content {
+        background: #fff;
+        padding: 24px;
+        border-radius: 10px;
+        max-width: 400px;
+        width: 100%;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        font-family: sans-serif;
+    }
+
+    .simple-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .simple-modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.4;
+        color: #111;
+    }
+
+    .simple-modal-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        line-height: 1;
+        color: #888;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    .simple-modal-close:hover {
+        background: #f0f0f0;
+        color: #222;
+    }
+
+    .simple-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-modal-cancel {
+        padding: 8px 16px;
+        background: #f1f1f1;
+        color: #222;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .btn-modal-cancel:hover {
+        background: #e4e4e4;
+    }
+
+    .btn-modal-delete {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #d93025;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .btn-modal-delete:hover {
+        background: #b72218;
+    }

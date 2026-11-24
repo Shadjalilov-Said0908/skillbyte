@@ -21,7 +21,7 @@ from you_project import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('cool_tube.urls'))
+    path('', include('cool_tube.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,26 +1,169 @@
 {% extends 'base.html' %}
 
-
-
 {% block main %}
 
-<div class="categories">
-
+<div>
     {% include 'cool_tube/components/_categories.html' %}
+</div>
 
+<div class="container my-4">
+    <div class="p-4 p-md-5 rounded-4 border shadow-sm position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 100%);">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary fw-semibold small mb-3">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <span>Образовательная платформа SkillByte</span>
+                </div>
+
+                <h1 class="display-5 fw-bold text-dark mb-3" style="letter-spacing: -0.5px;">
+                    Учись на практике, <span class="text-primary">шаг за шагом</span>
+                </h1>
+
+                <p class="lead text-secondary mb-4" style="font-size: 1.1rem;">
+                    Добро пожаловать на платформу, где знания разбиты на понятные видеоуроки и структурированные курсы.
+                    Выбирайте направление, изучайте материал в удобном темпе и закрепляйте навыки заданиями.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#courses-list" class="btn btn-primary btn-lg px-4 shadow-sm fw-semibold">
+                        <i class="bi bi-play-circle me-1"></i> Перейти к курсам
+                    </a>
+                    {% if not request.user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-white bg-white border btn-lg px-4 text-dark shadow-sm fw-medium">
+                        Создать аккаунт
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 rounded-4 shadow p-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3">Как проходит обучение:</h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                                <i class="bi bi-collection-play-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark">Пошаговые курсы</strong>
+                                <small class="text-muted">Уроки объединены в логичные программы от простого к сложному</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-3 bg-success bg-opacity-10 text-success p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                                <i class="bi bi-journal-check fs-5"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark">Практика после видео</strong>
+                                <small class="text-muted">Самостоятельные задания для закрепления каждой темы</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-3 bg-danger bg-opacity-10 text-danger p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                                <i class="bi bi-chat-dots-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark">Обратная связь</strong>
+                                <small class="text-muted">Обсуждение уроков и вопросы преподавателям прямо под видео</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
 
 
-<div class="contents mt-4">
 
-    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+<div class="container my-4">
+    <div id="carouselExampleCaptions" class="carousel slide rounded-3 overflow-hidden shadow-sm" data-bs-ride="carousel">
 
-        {% for content in contents %}
-            {% include 'cool_tube/components/_content_card.html' %}
-        {% endfor %}
+        <!-- Индикаторы (полоски снизу) -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Слайд 1"></button>
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Слайд 2"></button>
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Слайд 3"></button>
+        </div>
+
+        <!-- Слайды -->
+        <div class="carousel-inner">
+
+            <!-- Слайд 1 -->
+            <div class="carousel-item active">
+                <div class="d-flex align-items-center text-white p-5" style="min-height: 300px; background: linear-gradient(135deg, #1a1d20 0%, #0d6efd 100%);">
+                    <div class="container px-md-5">
+                        <span class="badge bg-danger mb-2 px-3 py-2 text-uppercase">Образовательная платформа</span>
+                        <h2 class="display-6 fw-bold mb-3">SkillByte — учись на практике, шаг за шагом</h2>
+                        <p class="lead mb-4 opacity-75" style="max-width: 650px;">
+                            Структурированные видеокурсы от практиков: выбирайте направление и изучайте материал в удобном темпе.
+                        </p>
+                        <a href="#courses-list" class="btn btn-light fw-semibold px-4">Перейти к курсам</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Слайд 2 -->
+            <div class="carousel-item">
+                <div class="d-flex align-items-center text-white p-5" style="min-height: 300px; background: linear-gradient(135deg, #212529 0%, #198754 100%);">
+                    <div class="container px-md-5">
+                        <span class="badge bg-warning text-dark mb-2 px-3 py-2 text-uppercase">Практика</span>
+                        <h2 class="display-6 fw-bold mb-3">Не просто просмотр, а реальные навыки</h2>
+                        <p class="lead mb-4 opacity-75" style="max-width: 650px;">
+                            К каждому видеоуроку прилагается самостоятельная работа для закрепления пройденной темы.
+                        </p>
+                        <a href="#courses-list" class="btn btn-light fw-semibold px-4">Выбрать урок</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Слайд 3 -->
+            <div class="carousel-item">
+                <div class="d-flex align-items-center text-white p-5" style="min-height: 300px; background: linear-gradient(135deg, #212529 0%, #6f42c1 100%);">
+                    <div class="container px-md-5">
+                        <span class="badge bg-info text-dark mb-2 px-3 py-2 text-uppercase">Для преподавателей</span>
+                        <h2 class="display-6 fw-bold mb-3">Делитесь знаниями со своими учениками</h2>
+                        <p class="lead mb-4 opacity-75" style="max-width: 650px;">
+                            Создавайте авторские курсы, загружайте видеоуроки и формируйте собственное учебное сообщество.
+                        </p>
+                        {% if request.user.is_authenticated and request.user.profile.role == 'teacher' %}
+                            <a href="{% url 'add_playlist' %}" class="btn btn-light fw-semibold px-4">Создать курс</a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-light fw-semibold px-4">Присоединиться</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Стрелки влево/вправо -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev" style="width: 5%;">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Предыдущий</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next" style="width: 5%;">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Следующий</span>
+        </button>
 
     </div>
+</div>
 
+
+<div class="container my-4">
+    <div class="row g-4">
+        {% for content in contents %}
+        {% include 'cool_tube/components/_playlist_card.html' %}
+        {% endfor %}
+    </div>
 </div>
 
 {% endblock main %}

@@ -1,17 +1,15 @@
 {% load cool_tags %}
 
-<div class="btn-group">
-    <ul class="nav">
-        <li><a href="{% url 'main' %}" class="btn btn-dark nav-item m-2">Все</a></li>
+<div>
+    <ul>
+        <a href="{% url 'main' %}"><button type="button" class="btn btn-primary">Все</button></a>
         {% get_categories as categories %}
         {% for cat in categories %}
-        <li><a href="{{ cat.get_absolute_url }}" class="btn btn-dark nav-item m-2">{{cat.title}}</a></li>
+            <div class="btn-group" role="group" aria-label="Простой пример">
+                <a href="{{ cat.get_absolute_url }}">
+                    <button type="button" class="btn btn-primary">{{ cat.title }}</button>
+                </a>
+            </div>
         {% endfor %}
     </ul>
 </div>
-
-
-
-
-
-
