@@ -65,7 +65,7 @@ class Profile(models.Model):
     banner = models.ImageField(upload_to='banners/', null=True, blank=True, verbose_name='Заставка')
     name = models.CharField(max_length=100, default='Не задано', verbose_name='Название профиля')
     about = models.CharField(max_length=250, verbose_name='Описание', default='не указано')
-    role = models.CharField(default="student", verbose_name="Роль")
+    role = models.CharField(default="teacher", verbose_name="Роль")
 
     def __str__(self):
         return f'Профиль пользователя {self.user.username}'
